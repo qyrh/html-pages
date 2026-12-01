@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Python</title>
+<style>
+:root{--bg:#0f1115;--fg:#e8ecf2;--fg2:#9aa5b5;--acc:#4f8cff;--ok:#3ecf8e;--warn:#ffb84d;--err:#ff6b6b;--line:#2a3242}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:13px;line-height:1.65}
+body{display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#161a22;border-bottom:1px solid var(--line);flex:0 0 auto;min-height:40px;
+  font-family:-apple-system,"HarmonyOS Sans SC","MiSans","PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;color:var(--fg2)}
+#bar .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:hrpulse 1.2s infinite;flex:0 0 auto}
+#bar.done .dot{background:var(--ok);animation:none}
+#bar.fail .dot{background:var(--err);animation:none}
+#bar .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar time{color:var(--fg2);font-variant-numeric:tabular-nums;flex:0 0 auto}
+#bar #stop{flex:0 0 auto;border:none;border-radius:8px;padding:5px 11px;background:#2a2f3a;color:var(--fg);font-size:13px;line-height:1}
+#bar #lang{color:var(--fg);font-weight:600;flex:0 0 auto}
+@keyframes hrpulse{50%{opacity:.25}}
+#out{flex:1;margin:0;padding:10px 12px 28px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.l{min-height:1.2em;padding:0 6px;margin:0 -6px;border-radius:4px}
+.l.err{color:#ff9c9c;background:#2a1515}
+.l.sys{color:var(--fg2)}
+.l.warn{color:var(--warn)}
+.l.in{color:#8fd3ff}
+img.plot{display:block;max-width:100%;margin:8px 0;border-radius:8px;background:#fff}
+#runbtn{margin:10px 12px 0;padding:11px 16px;border:none;border-radius:12px;background:#7c5cff;color:#fff;font-size:14px;font-weight:600;
+  font-family:-apple-system,"HarmonyOS Sans SC","MiSans","PingFang SC","Microsoft YaHei",sans-serif;flex:0 0 auto}
+#runbtn:disabled{opacity:.5}</style>
+</head>
+<body>
+<div id="bar"><span class="dot"></span><span id="lang">Python</span><span class="grow" id="st">准备中…</span><time id="tm"></time><button id="stop" type="button" title="停止运行" style="display:none">⏹</button></div>
+<pre id="out"></pre>
+<script>window.__CFG__={"mode":"worker","title":"Python","engine":"python","cfg":{"workerUrl":"https://qyrh.github.io/html-pages/_hr/1.4.0/hr-worker.js","vbUrls":["https://qyrh.github.io/html-pages/_hr/1.4.0/vb-1-lex.js","https://qyrh.github.io/html-pages/_hr/1.4.0/vb-2-parse.js","https://qyrh.github.io/html-pages/_hr/1.4.0/vb-2b-expr.js","https://qyrh.github.io/html-pages/_hr/1.4.0/vb-3-interp.js","https://qyrh.github.io/html-pages/_hr/1.4.0/vb-3b-expr.js","https://qyrh.github.io/html-pages/_hr/1.4.0/vb-4-stdlib.js","https://qyrh.github.io/html-pages/_hr/1.4.0/vb-4b-objects.js"],"sheetJsUrl":"https://qyrh.github.io/html-pages/_hr/1.4.0/sheet.js","pyBases":["https://cdn.jsdelivr.net/npm/pyodide@314.0.8/","https://registry.npmmirror.com/pyodide@314.0.8/files/"],"pyStdlib":"https://cdn.jsdelivr.net/npm/pyodide@314.0.8/python_stdlib.zip","pyModules":["https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs","https://registry.npmmirror.com/pyodide/314.0.8/files/full/pyodide.mjs"],"tinycBases":["https://cdn.jsdelivr.net/npm/tinyc-web@0.5.6/"],"sqlDirs":["https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/","https://registry.npmmirror.com/sql.js/1.17.0/files/dist/"],"fengariUrl":"https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js","tsUrls":["https://registry.npmmirror.com/typescript/6.0.3/files/lib/typescript.js","https://cdn.jsdelivr.net/npm/typescript@6.0.3/lib/typescript.js"],"mdUrls":["https://cdn.jsdelivr.net/npm/markdown-it@15.0.3/dist/browser/markdown-it.umd.min.js","https://registry.npmmirror.com/markdown-it/15.0.3/files/dist/browser/markdown-it.umd.min.js"],"formulaParserUrl":"https://cdn.jsdelivr.net/npm/hot-formula-parser@4.0.0/dist/formula-parser.min.js","formulajsUrl":"https://cdn.jsdelivr.net/npm/@formulajs/formulajs@4.6.1/lib/browser/formula.min.js","phpBases":["https://cdn.jsdelivr.net/npm/php-wasm@0.2.0/"],"pyPkg":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","pyStd":["os","sys","math","random","json","re","time","datetime","collections","itertools","functools","string","textwrap","typing","pathlib","io","csv","statistics","decimal","fractions","heapq","bisect","array","struct","enum","dataclasses","abc","copy","operator","pickle","hashlib","hmac","base64","binascii","uuid","urllib","http","html","xml","email","sqlite3","threading","queue","multiprocessing","subprocess","shutil","tempfile","glob","fnmatch","locale","gettext","warnings","logging","traceback","unittest","argparse","getopt","platform","pprint","secrets","cmath","numbers","contextlib","inspect","ast","codecs","unicodedata","difflib","zlib","gzip","bz2","lzma","tarfile","zipfile","configparser","socket","select","selectors","asyncio","signal","mmap","ctypes","weakref","gc","atexit","types","__future__","runpy","this","antigravity"],"pyWheels":{"numpy":"numpy","pandas":"pandas","matplotlib":"matplotlib","scipy":"scipy","sympy":"sympy","statsmodels":"statsmodels","regex":"regex","yaml":"pyyaml","PIL":"pillow","Pillow":"pillow","sklearn":"scikit-learn","openpyxl":"openpyxl","xlsxwriter":"xlsxwriter","pytz":"pytz","dateutil":"python-dateutil","lxml":"lxml","bokeh":"bokeh","altair":"altair","networkx":"networkx","astropy":"astropy","tabulate":"tabulate"},"limit":60000},"cloud":null,"code":"print(\"published python page works\")\nprint(sum(range(101)))\n","stdin":"","timeoutMs":60000,"auto":false};</script>
+<script src="https://qyrh.github.io/html-pages/_hr/1.4.0/runner.js"></script>
+</body>
+</html>
+<!-- published by HTML速跑 · HRmx50cgxvc7f9 -->
