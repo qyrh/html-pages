@@ -237,7 +237,9 @@
   }
   if (CFG.mode === 'worker') {
     var L = CFG.limit || 10000;
-    R.startWorker(CFG.engine, CFG.cfg, CFG.code, CFG.stdin, CFG.timeoutMs || L);
+    if (CFG.auto) R.startWorker(CFG.engine, CFG.cfg, CFG.code, CFG.stdin, CFG.timeoutMs || L);
+    /* 发布到公网的页面：不自动跑（Python 引擎 10 多 MB，等访客点了再加载） */
+    else runButton('▶ 运行' + (CFG.title ? '（' + CFG.title + '）' : ''), function () { R.startWorker(CFG.engine, CFG.cfg, CFG.code, CFG.stdin, CFG.timeoutMs || L) });
   } else if (CFG.mode === 'cloud') {
     if (CFG.auto) R.startCloud(CFG.cloud, CFG.code, CFG.stdin);
     else runButton('☁️ 运行（代码将发送到 wandbox.org）', function () { R.startCloud(CFG.cloud, CFG.code, CFG.stdin) });
