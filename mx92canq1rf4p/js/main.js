@@ -1,0 +1,1 @@
+document.getElementById("t").textContent += " OK " + (6 * 7);
