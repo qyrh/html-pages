@@ -206,6 +206,7 @@
         var v = list[i];
         ctl.onStatus && ctl.onStatus('☁ ' + HRC.HOST[v[0]] + ' 编译运行中…');
         var fn = v[0] === 'w' ? HRC.wandbox : v[0] === 'g' ? HRC.godbolt : HRC.kotlin;
+        ctl.hasNext = i + 1 < list.length;   /* 后面还有别的后端：这一家繁忙时就不用等几秒重试了，直接换下一家（它家 504 一次就要等 60 秒） */
         return fn(info, code, stdin, aux, v, ctl, n || 1).catch(function (e) {
           if (e && e.name === 'AbortError') throw e;
           if (e && e.provider) {
@@ -226,7 +227,7 @@
       try { j = await HRC.fetchJson('https://wandbox.org/api/compile.json', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, ctl, 150000) }
       catch (e) {
         /* 云端偶发 502/503/504（它自己编译超时）：等几秒重试一次 */
-        if (e && e.provider && /繁忙|不是 JSON/.test(e.message) && n === 1 && !ctl.stopped()) {
+        if (e && e.provider && /繁忙|不是 JSON/.test(e.message) && n === 1 && !ctl.hasNext && !ctl.stopped()) {
           ctl.onLog && ctl.onLog('☁ wandbox.org 服务繁忙，3 秒后重试一次…');
           await new Promise(function (res) { setTimeout(res, 3000) });
           if (ctl.stopped()) throw HRC.aborted();
@@ -282,7 +283,7 @@
       var j;
       try { j = await HRC.fetchJson(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }, ctl, 100000) }
       catch (e) {
-        if (e && e.provider && /太频繁/.test(e.message) && n === 1 && !ctl.stopped()) {     /* 它家的限流：等 15 秒再试一次 */
+        if (e && e.provider && /太频繁/.test(e.message) && n === 1 && !ctl.hasNext && !ctl.stopped()) {     /* 它家的限流：后面没有别的后端时等 15 秒再试一次 */
           ctl.onLog && ctl.onLog('☁ godbolt.org 限流，15 秒后重试一次…');
           await new Promise(function (res) { setTimeout(res, 15000) });
           if (ctl.stopped()) throw HRC.aborted();
